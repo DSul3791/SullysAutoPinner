@@ -1,7 +1,7 @@
-﻿// SullysAutoPinner v1.4.0
+﻿// SullysAutoPinner v1.5.0
 // 
-//  changed congig from custom to Bepinex compliant
-// first attempt
+// Added Valheim 1.0 Deep North support, exact/longest-match prefab matching,
+// cached config lookup, and Valheim 1.0 Minimap.AddPin compatibility.
 // 
 
 using System;
@@ -19,7 +19,7 @@ using System.Reflection;
 
 namespace SullysAutoPinner { 
 
-[BepInPlugin("sullys.autopinner", "Sullys Auto Pinner", "1.4.0")]
+[BepInPlugin("sullys.autopinner", "Sullys Auto Pinner", "1.5.2")]
 public class SullysAutoPinner : BaseUnityPlugin
 {
 
@@ -33,6 +33,9 @@ public class SullysAutoPinner : BaseUnityPlugin
 
     private LocalizationManager _localizationManager; // <-- add this at class level if not already
     private ConfigWatcher _configWatcher;
+    private volatile bool _pendingConfigActions;
+    private volatile bool _pendingTranslationUpdate;
+    private Minimap _lastTranslatedMinimap;
 
 
         private void Awake()
@@ -65,8 +68,32 @@ public class SullysAutoPinner : BaseUnityPlugin
 
             Config.Reload();
 
-            _localizationManager.Reload(_config.PreferredLanguage.Value);
-            _pinManager.ReloadConfig(); // if needed
+            bool langChanged = _localizationManager.Reload(_config.PreferredLanguage.Value);
+            _pinManager.ReloadConfig();
+
+            if (langChanged && _config.AutoUpdatePinTranslations.Value)
+            {
+                _pendingTranslationUpdate = true;
+            }
+
+            if (_config.UpdateExistingPinTranslations.Value ||
+                _config.ClearAllUnwantedPins.Value ||
+                _config.ClearAllMapPinsAndHistory.Value)
+            {
+                _pendingConfigActions = true;
+            }
+        }
+
+        private void Update()
+    {
+        if (Player.m_localPlayer == null) return;
+
+        if ((_pendingConfigActions ||
+             _config.UpdateExistingPinTranslations.Value ||
+             _config.ClearAllUnwantedPins.Value ||
+             _config.ClearAllMapPinsAndHistory.Value) && Minimap.instance != null)
+        {
+            _pendingConfigActions = false;
 
             if (_config.ClearAllUnwantedPins.Value)
             {
@@ -80,16 +107,32 @@ public class SullysAutoPinner : BaseUnityPlugin
                 _pinManager.RemoveAllPins();
                 _config.ClearAllMapPinsAndHistory.Value = false;
             }
-
+            if (_config.UpdateExistingPinTranslations.Value)
+            {
+                Logger.LogWarning("[SullysAutoPinner] Update Existing Pin Translations Triggered");
+                _localizationManager.Reload(_config.PreferredLanguage.Value);
+                _pendingTranslationUpdate = true;
+                _config.UpdateExistingPinTranslations.Value = false;
+            }
         }
 
-        private void Update()
-    {
-        if (Player.m_localPlayer == null) return;
+        if (_pendingTranslationUpdate && Minimap.instance != null)
+        {
+            _pendingTranslationUpdate = false;
+            _pinManager.UpdateExistingPinTranslations();
+            _lastTranslatedMinimap = Minimap.instance;
+        }
 
-            if (Time.time - _lastScanTime > _config.ScanInterval.Value)
+        if (Time.time - _lastScanTime > _config.ScanInterval.Value)
+        {
+            _lastScanTime = Time.time;
+
+            if (_config.AutoUpdatePinTranslations.Value && Minimap.instance != null && _lastTranslatedMinimap != Minimap.instance)
             {
-                _lastScanTime = Time.time;
+                _pinManager.UpdateExistingPinTranslations();
+                _lastTranslatedMinimap = Minimap.instance;
+            }
+
             _scanner.RunScan(Player.m_localPlayer.transform.position);
         }
 
@@ -203,12 +246,40 @@ public class SullysAutoPinner : BaseUnityPlugin
         private readonly ModConfig _config;
         private readonly PinManager _pinManager;
         private readonly PrefabTracker _prefabTracker;
+        private readonly Dictionary<string, ConfigEntry<bool>> _toggleCache;
+        private static readonly List<KeyValuePair<string, (string SettingKey, Minimap.PinType Icon)>> SortedSubstringRules =
+            PinLabelMap.LabelToSettingInfo
+                .OrderByDescending(kvp => kvp.Key.Length)
+                .ToList();
 
         public PinScanner(ModConfig config, PinManager pinManager, PrefabTracker prefabTracker)
         {
             _config = config;
             _pinManager = pinManager;
             _prefabTracker = prefabTracker;
+            _toggleCache = BuildToggleCache(config);
+        }
+
+        private static Dictionary<string, ConfigEntry<bool>> BuildToggleCache(ModConfig config)
+        {
+            var cache = new Dictionary<string, ConfigEntry<bool>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var field in typeof(ModConfig).GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (field.FieldType == typeof(ConfigEntry<bool>))
+                {
+                    var entry = field.GetValue(config) as ConfigEntry<bool>;
+                    if (entry != null)
+                    {
+                        cache[field.Name] = entry;
+                    }
+                }
+            }
+            return cache;
+        }
+
+        private bool IsSettingEnabled(string settingKey)
+        {
+            return _toggleCache.TryGetValue(settingKey, out var entry) && entry != null && entry.Value;
         }
 
         public void RunScan(Vector3 playerPosition)
@@ -306,20 +377,26 @@ public class SullysAutoPinner : BaseUnityPlugin
             matchedLabel = null;
             icon = Minimap.PinType.Icon3;
 
-            foreach (var kvp in PinLabelMap.LabelToSettingInfo)
+            string normalizedName = prefabName.Replace("(clone)", "").Trim();
+
+            if (PinLabelMap.ExactPrefabToSettingInfo.TryGetValue(normalizedName, out var exactInfo))
+            {
+                if (IsSettingEnabled(exactInfo.SettingKey))
+                {
+                    matchedLabel = exactInfo.SettingKey.ToUpperInvariant();
+                    icon = exactInfo.Icon;
+                    return true;
+                }
+            }
+
+            foreach (var kvp in SortedSubstringRules)
             {
                 if (prefabName.IndexOf(kvp.Key, StringComparison.OrdinalIgnoreCase) < 0)
                     continue;
 
-                string settingKey = kvp.Value.SettingKey;
-                var field = typeof(ModConfig).GetField(settingKey, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
-
-                if (field == null || field.FieldType != typeof(ConfigEntry<bool>)) continue;
-
-                var entry = (ConfigEntry<bool>)field.GetValue(_config);
-                if (entry != null && entry.Value)
+                if (IsSettingEnabled(kvp.Value.SettingKey))
                 {
-                    matchedLabel = settingKey.ToUpperInvariant();
+                    matchedLabel = kvp.Value.SettingKey.ToUpperInvariant();
                     icon = kvp.Value.Icon;
                     return true;
                 }
@@ -339,7 +416,10 @@ public class SullysAutoPinner : BaseUnityPlugin
                 "crow", "odin", "pickable_tar", "tarliquid", "skeleton", "deathsquito", "forestcrypt",
                 "swamptree", "wraith", "statue", "leech", "table", "draugr", "blob", "oak", "leather",
                 "log", "meat", "seed", "bonefragments", "honey", "forge", "entrails", "bonepile",
-                "castlekit", "trophy", "sunken", "root", "guck", "swamp", "grave", "piece"
+                "castlekit", "trophy", "sunken", "root", "guck", "swamp", "grave", "piece",
+                "rock_3_deepnorth", "rock_4_deepnorth", "rock_7_deepnorth", "snowfirtree", "pinetree_snow",
+                "pickable_snowball", "pickable_branch_snow", "stubbe_deepnorth", "bush01_deepnorth",
+                "iceshore", "ice1", "ice_rock1", "frozengd", "frozenskeleton"
             };
 
                 foreach (var exclude in fallbackExcludes)
@@ -348,7 +428,7 @@ public class SullysAutoPinner : BaseUnityPlugin
                         return false;
                 }
 
-                matchedLabel = prefabName.Replace("(clone)", "");
+                matchedLabel = normalizedName;
                 icon = Minimap.PinType.Icon2;
                 return true;
             }
@@ -358,6 +438,18 @@ public class SullysAutoPinner : BaseUnityPlugin
 
         public static class PinLabelMap
         {
+            public static readonly Dictionary<string, (string SettingKey, Minimap.PinType Icon)> ExactPrefabToSettingInfo =
+                new Dictionary<string, (string, Minimap.PinType)>(StringComparer.OrdinalIgnoreCase)
+                {
+            // Deep North Creatures (exact match avoids trophies, rugs, VFX, and ragdolls)
+            { "trollfrost", ("Gammeltroll", Minimap.PinType.Icon3) },
+            { "jotunwitch", ("Hexen", Minimap.PinType.Icon3) },
+            { "moose", ("Moose", Minimap.PinType.Icon3) },
+            { "moose_calf", ("Moose", Minimap.PinType.Icon3) },
+            { "seal", ("Seal", Minimap.PinType.Icon3) },
+            { "seal_pup", ("Seal", Minimap.PinType.Icon3) },
+                };
+
             public static readonly Dictionary<string, (string SettingKey, Minimap.PinType Icon)> LabelToSettingInfo =
                 new Dictionary<string, (string, Minimap.PinType)>(StringComparer.OrdinalIgnoreCase)
                 {
@@ -423,7 +515,52 @@ public class SullysAutoPinner : BaseUnityPlugin
             { "ashland_pot1_green", ("AshlandPotGreen", Minimap.PinType.Icon3) },
             { "ashland_pot2_red", ("AshlandPotRed", Minimap.PinType.Icon3) },
             { "ashland_pot3_red", ("AshlandPotRed", Minimap.PinType.Icon3) },
+
+            // Deep North Dungeons & Locations
+            { "morkborg", ("Morkhalla", Minimap.PinType.Icon3) },
+            { "morkhalla_jotun_gate", ("Morkhalla", Minimap.PinType.Icon3) },
+            { "thehole01", ("WindingTunnels", Minimap.PinType.Icon3) },
+            { "thedarkesthole", ("TheDarkestHole", Minimap.PinType.Icon2) },
+            { "dn_bossroom", ("DeepNorthBoss", Minimap.PinType.Icon2) },
+            { "northvillage", ("NorthVillage", Minimap.PinType.Icon1) },
+            { "northmemorialplace", ("NorthMemorial", Minimap.PinType.Icon2) },
+            { "lumbercamp", ("LumberCamp", Minimap.PinType.Icon1) },
+            { "dn_hut01", ("DeepNorthHut", Minimap.PinType.Icon1) },
+            { "hotspring", ("HotSpring", Minimap.PinType.Icon0) },
+            { "icepond1", ("IcePond", Minimap.PinType.Icon3) },
+            { "icepond_rock", ("IcePond", Minimap.PinType.Icon3) },
+            { "shipwreck01_dn", ("DeepNorthShipwreck", Minimap.PinType.Icon3) },
+            { "shipwreck02_dn", ("DeepNorthShipwreck", Minimap.PinType.Icon3) },
+            { "frozenship01_dn", ("DeepNorthShipwreck", Minimap.PinType.Icon3) },
+            { "frozenship02_dn", ("DeepNorthShipwreck", Minimap.PinType.Icon3) },
+            { "frozenship03_dn", ("DeepNorthShipwreck", Minimap.PinType.Icon3) },
+            { "shipsetting02", ("ShipSetting", Minimap.PinType.Icon3) },
+            { "shipsetting03", ("ShipSetting", Minimap.PinType.Icon3) },
+
+            // Deep North Resources, Flora & Treasure
+            { "dn_gammeltrollfrac", ("PetrifiedGammeltroll", Minimap.PinType.Icon3) },
+            { "goldvein", ("PetrifiedGammeltroll", Minimap.PinType.Icon3) },
+            { "trollfrost_dead", ("PetrifiedGammeltroll", Minimap.PinType.Icon3) },
+            { "trollfrost_frac", ("PetrifiedGammeltroll", Minimap.PinType.Icon3) },
+            { "pickable_frostcorehanger", ("FrostCore", Minimap.PinType.Icon3) },
+            { "lingonberrybush", ("Lingonberries", Minimap.PinType.Icon3) },
+            { "pickable_seedkale", ("KaleSeeds", Minimap.PinType.Icon3) },
+            { "treasurechest_deepnorth_village", ("DeepNorthTreasure", Minimap.PinType.Icon3) },
+            { "treasurechest_memorial_buried", ("DeepNorthTreasure", Minimap.PinType.Icon3) },
+            { "morkhalla_chestancient", ("DeepNorthTreasure", Minimap.PinType.Icon3) },
+            { "pickable_glowworm", ("GlowWorm", Minimap.PinType.Icon3) },
+
+            // Deep North Spawners
+            { "blackice_core", ("MaliciousIce", Minimap.PinType.Icon2) },
+            { "blobmorkbig", ("HexahedricPulp", Minimap.PinType.Icon2) },
+            { "spawner_hole", ("WardrobeShaft", Minimap.PinType.Icon2) },
                 };
+
+            public static IEnumerable<(string SettingKey, Minimap.PinType Icon)> AllEntries()
+            {
+                foreach (var kvp in ExactPrefabToSettingInfo) yield return kvp.Value;
+                foreach (var kvp in LabelToSettingInfo) yield return kvp.Value;
+            }
         }
 
     }

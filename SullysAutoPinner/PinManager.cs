@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 using BepInEx;
 using BepInEx.Logging;
@@ -40,6 +41,68 @@ public class PinManager
         // Currently empty — included for future support
     }
 
+    private static MethodInfo _addPinMethod;
+    private static ParameterInfo[] _addPinParams;
+    private static bool _addPinResolved;
+
+    private void InvokeAddPin(Vector3 pos, Minimap.PinType icon, string name, bool save, bool isChecked)
+    {
+        if (!_addPinResolved)
+        {
+            _addPinResolved = true;
+            _addPinMethod = typeof(Minimap)
+                .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                .Where(m => m.Name == "AddPin")
+                .Select(m => new { Method = m, Params = m.GetParameters() })
+                .Where(x => x.Params.Length >= 5 &&
+                            x.Params[0].ParameterType == typeof(Vector3) &&
+                            x.Params[1].ParameterType == typeof(Minimap.PinType) &&
+                            x.Params[2].ParameterType == typeof(string) &&
+                            x.Params[3].ParameterType == typeof(bool) &&
+                            x.Params[4].ParameterType == typeof(bool))
+                .OrderBy(x => x.Params.Length)
+                .Select(x => x.Method)
+                .FirstOrDefault();
+
+            if (_addPinMethod != null)
+            {
+                _addPinParams = _addPinMethod.GetParameters();
+            }
+        }
+
+        if (_addPinMethod != null && _addPinParams != null)
+        {
+            var args = new object[_addPinParams.Length];
+            args[0] = pos;
+            args[1] = icon;
+            args[2] = name;
+            args[3] = save;
+            args[4] = isChecked;
+
+            for (int i = 5; i < _addPinParams.Length; i++)
+            {
+                var p = _addPinParams[i];
+                if (p.HasDefaultValue)
+                {
+                    args[i] = p.DefaultValue;
+                }
+                else if (p.ParameterType.IsValueType)
+                {
+                    args[i] = Activator.CreateInstance(p.ParameterType);
+                }
+                else
+                {
+                    args[i] = null;
+                }
+            }
+
+            _addPinMethod.Invoke(Minimap.instance, args);
+            return;
+        }
+
+        Minimap.instance.AddPin(pos, icon, name, save, isChecked);
+    }
+
     public void TryAddPin(Vector3 pos, string label, Minimap.PinType icon)
     {
         if (Minimap.instance == null) return;
@@ -58,7 +121,7 @@ public class PinManager
         }
 
         string localizedLabel = _localizationManager.GetLabel(labelUpper);
-        Minimap.instance.AddPin(roundedPos, icon, localizedLabel, true, false);
+        InvokeAddPin(roundedPos, icon, localizedLabel, true, false);
 
         _newPins.Add(new Tuple<Vector3, string>(roundedPos, labelUpper));
         _currentPins.Add(new Tuple<Vector3, string>(roundedPos, labelUpper));
@@ -126,29 +189,33 @@ public class PinManager
         var allPins = AccessTools.Field(typeof(Minimap), "m_pins").GetValue(Minimap.instance) as List<Minimap.PinData>;
         if (allPins == null) return;
 
-        // Step 1: Build a set of all valid localized labels based on enabled config entries
-        var validLabels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // Step 1: Build a set of all canonical keys whose config toggle is currently disabled
+        var disabledKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var kvp in PinScanner.PinLabelMap.LabelToSettingInfo)
+        foreach (var entryInfo in PinScanner.PinLabelMap.AllEntries())
         {
-            string configKey = kvp.Value.SettingKey;
-            var field = typeof(ModConfig).GetField(configKey);
+            string configKey = entryInfo.SettingKey;
+            var field = typeof(ModConfig).GetField(configKey, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
             if (field == null || field.FieldType != typeof(ConfigEntry<bool>)) continue;
 
             var entry = (ConfigEntry<bool>)field.GetValue(config);
-            if (entry != null && entry.Value)
+            if (entry != null && !entry.Value)
             {
-                string localizedLabel = _localizationManager.GetLabel(configKey.ToUpperInvariant());
-                validLabels.Add(localizedLabel);
+                disabledKeys.Add(configKey.ToUpperInvariant());
             }
         }
 
-        // Step 2: Remove all pins that don't match the current set of valid labels
+        // Step 2: Only remove saved player-icon pins that resolve to a disabled mod key
+        // (never touches custom player pins, boss pins, traders, beds, or death markers)
         var toRemove = new List<Minimap.PinData>();
 
         foreach (var pin in allPins)
         {
-            if (!validLabels.Contains(pin.m_name))
+            if (pin == null || !pin.m_save) continue;
+            if (!IsPlayerPinIcon(pin.m_type)) continue;
+
+            if (_localizationManager.TryResolveCanonicalKey(pin.m_name, out string canonicalKey) &&
+                disabledKeys.Contains(canonicalKey))
             {
                 toRemove.Add(pin);
             }
@@ -159,7 +226,7 @@ public class PinManager
             Minimap.instance.RemovePin(pin);
         }
 
-        _logger.LogWarning($"Removed {toRemove.Count} unwanted pins from the map.");
+        _logger.LogWarning($"[SullysAutoPinner] Removed {toRemove.Count} disabled mod pins from the map (manual pins preserved).");
     }
 
     private bool IsLabelEnabled(string label, ModConfig config)
@@ -242,6 +309,63 @@ public class PinManager
         );
     }
 
+    public int UpdateExistingPinTranslations()
+    {
+        if (Minimap.instance == null) return 0;
+
+        var allPins = AccessTools.Field(typeof(Minimap), "m_pins").GetValue(Minimap.instance) as List<Minimap.PinData>;
+        if (allPins == null || allPins.Count == 0) return 0;
+
+        var toReplace = new List<Tuple<Minimap.PinData, string>>();
+
+        foreach (var pin in allPins)
+        {
+            if (pin == null || !pin.m_save) continue;
+            if (!IsPlayerPinIcon(pin.m_type)) continue;
+
+            if (!_localizationManager.TryResolveCanonicalKey(pin.m_name, out string canonicalKey))
+                continue;
+
+            string targetLabel = _localizationManager.GetLabel(canonicalKey);
+            if (string.IsNullOrWhiteSpace(targetLabel))
+                continue;
+
+            if (!string.Equals(pin.m_name, targetLabel, StringComparison.Ordinal))
+            {
+                toReplace.Add(new Tuple<Minimap.PinData, string>(pin, targetLabel));
+            }
+        }
+
+        foreach (var item in toReplace)
+        {
+            var oldPin = item.Item1;
+            string newLabel = item.Item2;
+            Vector3 pos = oldPin.m_pos;
+            Minimap.PinType type = oldPin.m_type;
+            bool save = oldPin.m_save;
+            bool isChecked = oldPin.m_checked;
+
+            Minimap.instance.RemovePin(oldPin);
+            InvokeAddPin(pos, type, newLabel, save, isChecked);
+        }
+
+        if (toReplace.Count > 0)
+        {
+            _logger.LogWarning($"[SullysAutoPinner] Updated translations for {toReplace.Count} existing map pins to '{_localizationManager.CurrentLanguage}'.");
+        }
+
+        return toReplace.Count;
+    }
+
+    private static bool IsPlayerPinIcon(Minimap.PinType type)
+    {
+        return type == Minimap.PinType.Icon0 ||
+               type == Minimap.PinType.Icon1 ||
+               type == Minimap.PinType.Icon2 ||
+               type == Minimap.PinType.Icon3 ||
+               type == Minimap.PinType.Icon4;
+    }
+
     public void RemoveNearbyFallbackPins(Vector3 center, float radius)
     {
         if (Minimap.instance == null) return;
@@ -251,13 +375,20 @@ public class PinManager
 
         var toRemove = new List<Minimap.PinData>();
 
+        var knownLabels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entryInfo in PinScanner.PinLabelMap.AllEntries())
+        {
+            knownLabels.Add(entryInfo.SettingKey);
+            knownLabels.Add(_localizationManager.GetLabel(entryInfo.SettingKey.ToUpperInvariant()));
+        }
+
         foreach (var pin in allPins)
         {
             if (Vector3.Distance(center, pin.m_pos) > radius)
                 continue;
 
             string label = pin.m_name;
-            if (!PinScanner.PinLabelMap.LabelToSettingInfo.ContainsKey(label))
+            if (!knownLabels.Contains(label) && !PinScanner.PinLabelMap.LabelToSettingInfo.ContainsKey(label))
             {
                 toRemove.Add(pin);
             }

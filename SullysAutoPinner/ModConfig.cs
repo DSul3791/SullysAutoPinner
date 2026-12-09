@@ -1,4 +1,4 @@
-﻿// Updated ModConfig.cs for SullysAutoPinner v1.4.0
+﻿// Updated ModConfig.cs for SullysAutoPinner v1.5.1 (Deep North + Pin Retranslation)
 
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -11,6 +11,7 @@ namespace SullysAutoPinner
 
         // Core
         public ConfigEntry<string> PreferredLanguage;
+        public ConfigEntry<bool> AutoUpdatePinTranslations;
         public ConfigEntry<float> ScanRadius;
         public ConfigEntry<float> ScanInterval;
         public ConfigEntry<float> SaveInterval;
@@ -22,6 +23,7 @@ namespace SullysAutoPinner
         public ConfigEntry<bool> ClearAllMapPinsAndHistory;
         public ConfigEntry<bool> ClearAllUnwantedPins;
         public ConfigEntry<bool> ClearNearbyFallbackPinsOnNextScan;
+        public ConfigEntry<bool> UpdateExistingPinTranslations;
 
         // Detection toggles
         public ConfigEntry<bool> ShowUnmappedPrefabs;
@@ -77,12 +79,40 @@ namespace SullysAutoPinner
         public ConfigEntry<bool> VoltureEgg;
         public ConfigEntry<bool> YPCones;
 
+        // Deep North pin toggles
+        public ConfigEntry<bool> Morkhalla;
+        public ConfigEntry<bool> WindingTunnels;
+        public ConfigEntry<bool> TheDarkestHole;
+        public ConfigEntry<bool> DeepNorthBoss;
+        public ConfigEntry<bool> NorthVillage;
+        public ConfigEntry<bool> NorthMemorial;
+        public ConfigEntry<bool> LumberCamp;
+        public ConfigEntry<bool> DeepNorthHut;
+        public ConfigEntry<bool> HotSpring;
+        public ConfigEntry<bool> IcePond;
+        public ConfigEntry<bool> DeepNorthShipwreck;
+        public ConfigEntry<bool> ShipSetting;
+        public ConfigEntry<bool> PetrifiedGammeltroll;
+        public ConfigEntry<bool> FrostCore;
+        public ConfigEntry<bool> Lingonberries;
+        public ConfigEntry<bool> KaleSeeds;
+        public ConfigEntry<bool> DeepNorthTreasure;
+        public ConfigEntry<bool> GlowWorm;
+        public ConfigEntry<bool> MaliciousIce;
+        public ConfigEntry<bool> HexahedricPulp;
+        public ConfigEntry<bool> WardrobeShaft;
+        public ConfigEntry<bool> Gammeltroll;
+        public ConfigEntry<bool> Hexen;
+        public ConfigEntry<bool> Moose;
+        public ConfigEntry<bool> Seal;
+
         public ModConfig(ConfigFile config, ManualLogSource logger)
         {
             _logger = logger;
 
             // Core
             PreferredLanguage = config.Bind("Localization", "LanguageCode", "en", "Language code for localization (en, fr, ru, etc).");
+            AutoUpdatePinTranslations = config.Bind("Localization", "AutoUpdatePinTranslations", true, "Automatically update translations of existing mod pins on the map when loading a world or changing language.");
             ScanRadius = config.Bind("Scanning", "ScanRadius", 300f, "Radius (in meters) to scan for prefabs.");
             ScanInterval = config.Bind("Scanning", "ScanInterval", 12f, "Time (in seconds) between environment scans.");
             SaveInterval = config.Bind("Persistence", "SaveInterval", 120f, "How often to save pins to disk (in seconds).");
@@ -94,6 +124,7 @@ namespace SullysAutoPinner
             ClearAllMapPinsAndHistory = config.Bind("Admin", "ClearAllMapPinsAndHistory", false, "Clear all pins and reset history file on next run.");
             ClearAllUnwantedPins = config.Bind("Admin", "ClearAllUnwantedPins", false, "Clear only pins that do not match active settings.");
             ClearNearbyFallbackPinsOnNextScan = config.Bind("Admin", "ClearNearbyFallbackPinsOnNextScan", false, "Remove fallback pins near the player on next scan.");
+            UpdateExistingPinTranslations = config.Bind("Admin", "UpdateExistingPinTranslations", false, "One-time trigger: update translations of all existing mod pins on the map now.");
 
             // Behavior
             ShowUnmappedPrefabs = config.Bind("Fallback", "ShowUnmappedPrefabs", false, "Create pins for unknown prefabs using prefab name.");
@@ -145,6 +176,33 @@ namespace SullysAutoPinner
             ShipwreckChest = config.Bind("Pins", "ShipwreckChest", true, "");
             SeekerBrute = config.Bind("Pins", "SeekerBrute", true, "");
             Marker = config.Bind("Pins", "Marker", true, "");
+
+            // Deep North Pins
+            Morkhalla = config.Bind("DeepNorth", "Morkhalla", true, "Pin Morkhalla dungeons (MorkBorg / Gates of Morkhalla).");
+            WindingTunnels = config.Bind("DeepNorth", "WindingTunnels", true, "Pin Winding Tunnels dungeons (TheHole01).");
+            TheDarkestHole = config.Bind("DeepNorth", "TheDarkestHole", true, "Pin The Darkest Hole unique dungeon.");
+            DeepNorthBoss = config.Bind("DeepNorth", "DeepNorthBoss", true, "Pin Kall Fimbulbringer boss arena (DN_Bossroom).");
+            NorthVillage = config.Bind("DeepNorth", "NorthVillage", true, "Pin abandoned Deep North villages.");
+            NorthMemorial = config.Bind("DeepNorth", "NorthMemorial", true, "Pin Deep North memorial sites.");
+            LumberCamp = config.Bind("DeepNorth", "LumberCamp", true, "Pin Deep North lumber camps.");
+            DeepNorthHut = config.Bind("DeepNorth", "DeepNorthHut", false, "Pin small Deep North huts.");
+            HotSpring = config.Bind("DeepNorth", "HotSpring", true, "Pin Deep North hot springs.");
+            IcePond = config.Bind("DeepNorth", "IcePond", false, "Pin frozen ice ponds and ice deposits.");
+            DeepNorthShipwreck = config.Bind("DeepNorth", "DeepNorthShipwreck", true, "Pin Deep North shipwrecks and frozen ships.");
+            ShipSetting = config.Bind("DeepNorth", "ShipSetting", false, "Pin stone ship graves (ShipSetting).");
+            PetrifiedGammeltroll = config.Bind("DeepNorth", "PetrifiedGammeltroll", true, "Pin petrified Gammeltrolls / Bloodgold deposits.");
+            FrostCore = config.Bind("DeepNorth", "FrostCore", true, "Pin Frostcore hangers.");
+            Lingonberries = config.Bind("DeepNorth", "Lingonberries", true, "Pin wild Lingonberry bushes.");
+            KaleSeeds = config.Bind("DeepNorth", "KaleSeeds", true, "Pin wild Kale seed plants.");
+            DeepNorthTreasure = config.Bind("DeepNorth", "DeepNorthTreasure", true, "Pin Deep North village, memorial, and ancient chests.");
+            GlowWorm = config.Bind("DeepNorth", "GlowWorm", false, "Pin Luminous Larva (GlowWorm) pickables.");
+            MaliciousIce = config.Bind("DeepNorth", "MaliciousIce", true, "Pin Malicious Ice spawners (BlackIce_Core).");
+            HexahedricPulp = config.Bind("DeepNorth", "HexahedricPulp", true, "Pin Hexahedric Pulp spawners (BlobMorkBig).");
+            WardrobeShaft = config.Bind("DeepNorth", "WardrobeShaft", true, "Pin Wardrobe Shaft spawners (Spawner_Hole).");
+            Gammeltroll = config.Bind("DeepNorth", "Gammeltroll", true, "Pin live Gammeltrolls (TrollFrost).");
+            Hexen = config.Bind("DeepNorth", "Hexen", false, "Pin Hexen witches (JotunWitch).");
+            Moose = config.Bind("DeepNorth", "Moose", false, "Pin wild Moose.");
+            Seal = config.Bind("DeepNorth", "Seal", false, "Pin wild Seals.");
         }
     }
 }

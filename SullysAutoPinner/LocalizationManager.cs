@@ -10,6 +10,7 @@ using SimpleJSON;
 public class LocalizationManager
 {
     private readonly Dictionary<string, string> _translations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _reverseLookup = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _missingKeys = new HashSet<string>();
     private readonly ManualLogSource _logger;
     private readonly string _langCode;
@@ -20,22 +21,115 @@ public class LocalizationManager
     {
         _logger = logger;
         _langCode = string.IsNullOrWhiteSpace(langCode) ? FallbackLang : langCode.ToLowerInvariant();
+        _currentLanguage = _langCode;
         _translationsFolder = Path.Combine(Paths.ConfigPath, "SullysAutoPinnerFiles", "Translations");
 
+        BuildReverseLookup();
+        LoadBuiltInDefaults(FallbackLang);
         LoadTranslations(FallbackLang);
         if (_langCode != FallbackLang)
+        {
+            LoadBuiltInDefaults(_langCode);
             LoadTranslations(_langCode);
+        }
     }
 
     private string _currentLanguage = "";
 
-    public void Reload(string newLanguageCode)
-    {
-        if (_currentLanguage.Equals(newLanguageCode, StringComparison.OrdinalIgnoreCase))
-            return;
+    public string CurrentLanguage => _currentLanguage;
 
-        _currentLanguage = newLanguageCode;
-        LoadTranslations(newLanguageCode);
+    public bool Reload(string newLanguageCode)
+    {
+        string normalized = string.IsNullOrWhiteSpace(newLanguageCode) ? FallbackLang : newLanguageCode.ToLowerInvariant();
+        bool languageChanged = !_currentLanguage.Equals(normalized, StringComparison.OrdinalIgnoreCase);
+
+        _currentLanguage = normalized;
+        _translations.Clear();
+        BuildReverseLookup();
+        LoadBuiltInDefaults(FallbackLang);
+        LoadTranslations(FallbackLang);
+        if (!normalized.Equals(FallbackLang, StringComparison.OrdinalIgnoreCase))
+        {
+            LoadBuiltInDefaults(normalized);
+            LoadTranslations(normalized);
+        }
+
+        return languageChanged;
+    }
+
+    private void BuildReverseLookup()
+    {
+        _reverseLookup.Clear();
+
+        foreach (var langPair in GetDefaultTranslations())
+        {
+            foreach (var kv in langPair.Value)
+            {
+                string canonicalKey = NormalizeCanonicalKey(kv.Key);
+                _reverseLookup[canonicalKey] = canonicalKey;
+                if (!string.IsNullOrWhiteSpace(kv.Value))
+                    _reverseLookup[kv.Value.Trim()] = canonicalKey;
+            }
+        }
+
+        try
+        {
+            if (Directory.Exists(_translationsFolder))
+            {
+                foreach (string file in Directory.GetFiles(_translationsFolder, "*.json"))
+                {
+                    try
+                    {
+                        var parsed = JSON.Parse(File.ReadAllText(file));
+                        if (parsed == null || !parsed.IsObject) continue;
+
+                        foreach (var kv in parsed.AsObject)
+                        {
+                            string canonicalKey = NormalizeCanonicalKey(kv.Key);
+                            string value = kv.Value.Value;
+                            _reverseLookup[canonicalKey] = canonicalKey;
+                            if (!string.IsNullOrWhiteSpace(value))
+                                _reverseLookup[value.Trim()] = canonicalKey;
+                        }
+                    }
+                    catch
+                    {
+                        // Ignore malformed user translation file during reverse indexing
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Ignore directory read errors
+        }
+    }
+
+    private static string NormalizeCanonicalKey(string key)
+    {
+        string upper = key.Trim().ToUpperInvariant();
+        if (upper == "JOTUNNPUFFS")
+            return "JOTUNPUFFS";
+        return upper;
+    }
+
+    public bool TryResolveCanonicalKey(string pinLabel, out string canonicalKey)
+    {
+        canonicalKey = null;
+        if (string.IsNullOrWhiteSpace(pinLabel))
+            return false;
+
+        return _reverseLookup.TryGetValue(pinLabel.Trim(), out canonicalKey);
+    }
+
+    private void LoadBuiltInDefaults(string lang)
+    {
+        var defaults = GetDefaultTranslations();
+        if (defaults.TryGetValue(lang, out var dict))
+        {
+            foreach (var kv in dict)
+                _translations[kv.Key.ToUpperInvariant()] = kv.Value;
+        }
     }
 
     private void LoadTranslations(string lang)
@@ -95,10 +189,34 @@ public class LocalizationManager
             string lang = pair.Key;
             string path = Path.Combine(folder, lang + ".json");
 
-            if (File.Exists(path)) continue;
-
             try
             {
+                if (File.Exists(path))
+                {
+                    string existingJson = File.ReadAllText(path);
+                    var parsed = JSON.Parse(existingJson);
+                    if (parsed != null && parsed.IsObject)
+                    {
+                        var existingObj = parsed.AsObject;
+                        bool updated = false;
+                        foreach (var kv in pair.Value)
+                        {
+                            if (!existingObj.HasKey(kv.Key))
+                            {
+                                existingObj[kv.Key] = kv.Value;
+                                updated = true;
+                            }
+                        }
+
+                        if (updated)
+                        {
+                            File.WriteAllText(path, existingObj.ToString(2));
+                            logger.LogWarning($"[LocalizationManager] Updated translation file with new keys: {lang}.json");
+                        }
+                    }
+                    continue;
+                }
+
                 var root = new JSONObject();
                 foreach (var kv in pair.Value)
                     root[kv.Key] = kv.Value;
@@ -177,7 +295,33 @@ public static class LocalizationTranslations
         ["SEEKERBRUTE"] = "Seeker Brute",
         ["BONEMAWSERPENT"] = "Bonemaw Serpent",
         ["COPPER"] = "Copper",
-        ["DRAGONEGG"] = "Dragon Egg"
+        ["DRAGONEGG"] = "Dragon Egg",
+        ["JOTUNPUFFS"] = "Jotun Puffs",
+        ["MORKHALLA"] = "Morkhalla",
+        ["WINDINGTUNNELS"] = "Winding Tunnels",
+        ["THEDARKESTHOLE"] = "The Darkest Hole",
+        ["DEEPNORTHBOSS"] = "Kall Fimbulbringer",
+        ["NORTHVILLAGE"] = "North Village",
+        ["NORTHMEMORIAL"] = "Memorial Site",
+        ["LUMBERCAMP"] = "Lumber Camp",
+        ["DEEPNORTHHUT"] = "Northern Hut",
+        ["HOTSPRING"] = "Hot Spring",
+        ["ICEPOND"] = "Ice Pond",
+        ["DEEPNORTHSHIPWRECK"] = "Frozen Shipwreck",
+        ["SHIPSETTING"] = "Ship Grave",
+        ["PETRIFIEDGAMMELTROLL"] = "Petrified Gammeltroll",
+        ["FROSTCORE"] = "Frostcore",
+        ["LINGONBERRIES"] = "Lingonberries",
+        ["KALESEEDS"] = "Kale Seeds",
+        ["DEEPNORTHTREASURE"] = "Northern Treasure",
+        ["GLOWWORM"] = "Luminous Larva",
+        ["MALICIOUSICE"] = "Malicious Ice",
+        ["HEXAHEDRICPULP"] = "Hexahedric Pulp",
+        ["WARDROBESHAFT"] = "Wardrobe Shaft",
+        ["GAMMELTROLL"] = "Gammeltroll",
+        ["HEXEN"] = "Hexen",
+        ["MOOSE"] = "Moose",
+        ["SEAL"] = "Seal"
     };
     public static readonly Dictionary<string, string> RU = new Dictionary<string, string>
     {
@@ -224,7 +368,33 @@ public static class LocalizationTranslations
         ["SEEKERBRUTE"] = "Ищущий Враг",
         ["BONEMAWSERPENT"] = "Костеглот",
         ["COPPER"] = "Медь",
-        ["DRAGONEGG"] = "Яйцо дракона"
+        ["DRAGONEGG"] = "Яйцо дракона",
+        ["JOTUNPUFFS"] = "Пух Йотуна",
+        ["MORKHALLA"] = "Мёркхалла",
+        ["WINDINGTUNNELS"] = "Извилистые тоннели",
+        ["THEDARKESTHOLE"] = "Темнейшая дыра",
+        ["DEEPNORTHBOSS"] = "Калл Фимбулбрингер",
+        ["NORTHVILLAGE"] = "Северная деревня",
+        ["NORTHMEMORIAL"] = "Мемориал",
+        ["LUMBERCAMP"] = "Лагерь лесорубов",
+        ["DEEPNORTHHUT"] = "Северная хижина",
+        ["HOTSPRING"] = "Горячий источник",
+        ["ICEPOND"] = "Ледяной пруд",
+        ["DEEPNORTHSHIPWRECK"] = "Замёрзший корабль",
+        ["SHIPSETTING"] = "Каменная ладья",
+        ["PETRIFIEDGAMMELTROLL"] = "Окаменевший гаммельтролль",
+        ["FROSTCORE"] = "Морозное ядро",
+        ["LINGONBERRIES"] = "Брусника",
+        ["KALESEEDS"] = "Семена капусты",
+        ["DEEPNORTHTREASURE"] = "Северное сокровище",
+        ["GLOWWORM"] = "Светящаяся личинка",
+        ["MALICIOUSICE"] = "Зловещий лёд",
+        ["HEXAHEDRICPULP"] = "Гексаэдрическая слизь",
+        ["WARDROBESHAFT"] = "Шахта-шкаф",
+        ["GAMMELTROLL"] = "Гаммельтролль",
+        ["HEXEN"] = "Хексен",
+        ["MOOSE"] = "Лось",
+        ["SEAL"] = "Тюлень"
     };
     public static readonly Dictionary<string, string> FR = new Dictionary<string, string>
     {
@@ -271,7 +441,33 @@ public static class LocalizationTranslations
         ["SEEKERBRUTE"] = "Brute Chercheuse",
         ["BONEMAWSERPENT"] = "Serpent Mâchoires d’Os",
         ["COPPER"] = "Cuivre",
-        ["DRAGONEGG"] = "Œuf de dragon"
+        ["DRAGONEGG"] = "Œuf de dragon",
+        ["JOTUNPUFFS"] = "Poussières de Jotunn",
+        ["MORKHALLA"] = "Mörkhalla",
+        ["WINDINGTUNNELS"] = "Tunnels sinueux",
+        ["THEDARKESTHOLE"] = "Le Gouffre Sombre",
+        ["DEEPNORTHBOSS"] = "Kall Fimbulbringer",
+        ["NORTHVILLAGE"] = "Village du Nord",
+        ["NORTHMEMORIAL"] = "Site mémorial",
+        ["LUMBERCAMP"] = "Camp de bûcherons",
+        ["DEEPNORTHHUT"] = "Cabane du Nord",
+        ["HOTSPRING"] = "Source chaude",
+        ["ICEPOND"] = "Étang gelé",
+        ["DEEPNORTHSHIPWRECK"] = "Épave gelée",
+        ["SHIPSETTING"] = "Tombe-navire",
+        ["PETRIFIEDGAMMELTROLL"] = "Gammeltroll pétrifié",
+        ["FROSTCORE"] = "Cœur de givre",
+        ["LINGONBERRIES"] = "Airelles",
+        ["KALESEEDS"] = "Graines de chou",
+        ["DEEPNORTHTREASURE"] = "Trésor du Nord",
+        ["GLOWWORM"] = "Larve lumineuse",
+        ["MALICIOUSICE"] = "Glace malveillante",
+        ["HEXAHEDRICPULP"] = "Pulpe hexaédrique",
+        ["WARDROBESHAFT"] = "Puits d'armoire",
+        ["GAMMELTROLL"] = "Gammeltroll",
+        ["HEXEN"] = "Hexen",
+        ["MOOSE"] = "Élan",
+        ["SEAL"] = "Phoque"
     };
     public static readonly Dictionary<string, string> DE = new Dictionary<string, string>
     {
@@ -318,7 +514,33 @@ public static class LocalizationTranslations
         ["SEEKERBRUTE"] = "Sucher-Brutalo",
         ["BONEMAWSERPENT"] = "Knochenrachen-Schlange",
         ["COPPER"] = "Kupfer",
-        ["DRAGONEGG"] = "Drachenei"
+        ["DRAGONEGG"] = "Drachenei",
+        ["JOTUNPUFFS"] = "Jotunnflusen",
+        ["MORKHALLA"] = "Mörkhalla",
+        ["WINDINGTUNNELS"] = "Gewundene Tunnel",
+        ["THEDARKESTHOLE"] = "Das dunkelste Loch",
+        ["DEEPNORTHBOSS"] = "Kall Fimbulbringer",
+        ["NORTHVILLAGE"] = "Norddorf",
+        ["NORTHMEMORIAL"] = "Gedenkstätte",
+        ["LUMBERCAMP"] = "Holzfällerlager",
+        ["DEEPNORTHHUT"] = "Nordhütte",
+        ["HOTSPRING"] = "Heiße Quelle",
+        ["ICEPOND"] = "Eisteich",
+        ["DEEPNORTHSHIPWRECK"] = "Gefrorenes Wrack",
+        ["SHIPSETTING"] = "Schiffssetzung",
+        ["PETRIFIEDGAMMELTROLL"] = "Versteinerter Gammeltroll",
+        ["FROSTCORE"] = "Frostkern",
+        ["LINGONBERRIES"] = "Preiselbeeren",
+        ["KALESEEDS"] = "Kohlsamen",
+        ["DEEPNORTHTREASURE"] = "Nordschatz",
+        ["GLOWWORM"] = "Leuchtlarve",
+        ["MALICIOUSICE"] = "Boshaftes Eis",
+        ["HEXAHEDRICPULP"] = "Hexaedrisches Fleisch",
+        ["WARDROBESHAFT"] = "Schrankschacht",
+        ["GAMMELTROLL"] = "Gammeltroll",
+        ["HEXEN"] = "Hexen",
+        ["MOOSE"] = "Elch",
+        ["SEAL"] = "Robbe"
     };
     public static readonly Dictionary<string, string> ES = new Dictionary<string, string>
     {
@@ -365,7 +587,33 @@ public static class LocalizationTranslations
         ["SEEKERBRUTE"] = "Bruto Buscador",
         ["BONEMAWSERPENT"] = "Serpiente Mandíbulas de Hueso",
         ["COPPER"] = "Cobre",
-        ["DRAGONEGG"] = "Huevo de dragón"
+        ["DRAGONEGG"] = "Huevo de dragón",
+        ["JOTUNPUFFS"] = "Pelusas de Jotunn",
+        ["MORKHALLA"] = "Mörkhalla",
+        ["WINDINGTUNNELS"] = "Túneles sinuosos",
+        ["THEDARKESTHOLE"] = "El Hoyo Más Oscuro",
+        ["DEEPNORTHBOSS"] = "Kall Fimbulbringer",
+        ["NORTHVILLAGE"] = "Aldea del Norte",
+        ["NORTHMEMORIAL"] = "Sitio memorial",
+        ["LUMBERCAMP"] = "Campamento maderero",
+        ["DEEPNORTHHUT"] = "Cabaña del Norte",
+        ["HOTSPRING"] = "Aguas termales",
+        ["ICEPOND"] = "Estanque helado",
+        ["DEEPNORTHSHIPWRECK"] = "Naufragio helado",
+        ["SHIPSETTING"] = "Tumba naval",
+        ["PETRIFIEDGAMMELTROLL"] = "Gammeltroll petrificado",
+        ["FROSTCORE"] = "Núcleo de escarcha",
+        ["LINGONBERRIES"] = "Arándanos rojos",
+        ["KALESEEDS"] = "Semillas de col",
+        ["DEEPNORTHTREASURE"] = "Tesoro del Norte",
+        ["GLOWWORM"] = "Larva luminosa",
+        ["MALICIOUSICE"] = "Hielo malicioso",
+        ["HEXAHEDRICPULP"] = "Pulpa hexaédrica",
+        ["WARDROBESHAFT"] = "Pozo de armario",
+        ["GAMMELTROLL"] = "Gammeltroll",
+        ["HEXEN"] = "Hexen",
+        ["MOOSE"] = "Alce",
+        ["SEAL"] = "Foca"
     };
     public static readonly Dictionary<string, string> PL = new Dictionary<string, string>
     {
@@ -412,7 +660,33 @@ public static class LocalizationTranslations
         ["SEEKERBRUTE"] = "Brutalny Poszukiwacz",
         ["BONEMAWSERPENT"] = "Wąż Kościany",
         ["COPPER"] = "Miedź",
-        ["DRAGONEGG"] = "Jajo smoka"
+        ["DRAGONEGG"] = "Jajo smoka",
+        ["JOTUNPUFFS"] = "Puch Jotunna",
+        ["MORKHALLA"] = "Mörkhalla",
+        ["WINDINGTUNNELS"] = "Kręte tunele",
+        ["THEDARKESTHOLE"] = "Najciemniejsza dziura",
+        ["DEEPNORTHBOSS"] = "Kall Fimbulbringer",
+        ["NORTHVILLAGE"] = "Północna wioska",
+        ["NORTHMEMORIAL"] = "Miejsce pamięci",
+        ["LUMBERCAMP"] = "Obóz drwali",
+        ["DEEPNORTHHUT"] = "Północna chata",
+        ["HOTSPRING"] = "Gorące źródło",
+        ["ICEPOND"] = "Lodowy staw",
+        ["DEEPNORTHSHIPWRECK"] = "Zamarznięty wrak",
+        ["SHIPSETTING"] = "Kamienny krąg łodzi",
+        ["PETRIFIEDGAMMELTROLL"] = "Skamieniały Gammeltroll",
+        ["FROSTCORE"] = "Mroźny rdzeń",
+        ["LINGONBERRIES"] = "Borówki brusznice",
+        ["KALESEEDS"] = "Nasiona jarmużu",
+        ["DEEPNORTHTREASURE"] = "Północny skarb",
+        ["GLOWWORM"] = "Świetlista larwa",
+        ["MALICIOUSICE"] = "Złowrogi lód",
+        ["HEXAHEDRICPULP"] = "Sześcienna pulpa",
+        ["WARDROBESHAFT"] = "Szyb szafy",
+        ["GAMMELTROLL"] = "Gammeltroll",
+        ["HEXEN"] = "Hexen",
+        ["MOOSE"] = "Łoś",
+        ["SEAL"] = "Foka"
     };
     public static readonly Dictionary<string, string> ZH = new Dictionary<string, string>
     {
@@ -459,7 +733,33 @@ public static class LocalizationTranslations
         ["SEEKERBRUTE"] = "搜寻者蛮兵",
         ["BONEMAWSERPENT"] = "骨颚巨蛇",
         ["COPPER"] = "铜",
-        ["DRAGONEGG"] = "龙蛋"
+        ["DRAGONEGG"] = "龙蛋",
+        ["JOTUNPUFFS"] = "尤顿之绒",
+        ["MORKHALLA"] = "莫克哈拉",
+        ["WINDINGTUNNELS"] = "蜿蜒隧道",
+        ["THEDARKESTHOLE"] = "至暗之穴",
+        ["DEEPNORTHBOSS"] = "卡尔·芬布尔布林格",
+        ["NORTHVILLAGE"] = "北方村庄",
+        ["NORTHMEMORIAL"] = "纪念遗址",
+        ["LUMBERCAMP"] = "伐木营地",
+        ["DEEPNORTHHUT"] = "北方小屋",
+        ["HOTSPRING"] = "温泉",
+        ["ICEPOND"] = "冰池",
+        ["DEEPNORTHSHIPWRECK"] = "冰封沉船",
+        ["SHIPSETTING"] = "石船墓",
+        ["PETRIFIEDGAMMELTROLL"] = "石化古巨魔",
+        ["FROSTCORE"] = "冰霜核心",
+        ["LINGONBERRIES"] = "越橘",
+        ["KALESEEDS"] = "羽衣甘蓝种子",
+        ["DEEPNORTHTREASURE"] = "北方宝藏",
+        ["GLOWWORM"] = "发光幼虫",
+        ["MALICIOUSICE"] = "恶意寒冰",
+        ["HEXAHEDRICPULP"] = "六面体肉团",
+        ["WARDROBESHAFT"] = "衣柜竖井",
+        ["GAMMELTROLL"] = "古巨魔",
+        ["HEXEN"] = "女巫",
+        ["MOOSE"] = "驼鹿",
+        ["SEAL"] = "海豹"
     };
     public static readonly Dictionary<string, string> PT = new Dictionary<string, string>
     {
@@ -506,6 +806,32 @@ public static class LocalizationTranslations
         ["SEEKERBRUTE"] = "Bruto Buscador",
         ["BONEMAWSERPENT"] = "Serpente Mandíbula Óssea",
         ["COPPER"] = "Cobre",
-        ["DRAGONEGG"] = "Ovo de dragão"
+        ["DRAGONEGG"] = "Ovo de dragão",
+        ["JOTUNPUFFS"] = "Pufs de Jotunn",
+        ["MORKHALLA"] = "Mörkhalla",
+        ["WINDINGTUNNELS"] = "Túneis Sinuosos",
+        ["THEDARKESTHOLE"] = "O Buraco Mais Escuro",
+        ["DEEPNORTHBOSS"] = "Kall Fimbulbringer",
+        ["NORTHVILLAGE"] = "Vila do Norte",
+        ["NORTHMEMORIAL"] = "Local Memorial",
+        ["LUMBERCAMP"] = "Acampamento Madeireiro",
+        ["DEEPNORTHHUT"] = "Cabana do Norte",
+        ["HOTSPRING"] = "Fonte Termal",
+        ["ICEPOND"] = "Lago Congelado",
+        ["DEEPNORTHSHIPWRECK"] = "Navio Congelado",
+        ["SHIPSETTING"] = "Tumba Naval",
+        ["PETRIFIEDGAMMELTROLL"] = "Gammeltroll Petrificado",
+        ["FROSTCORE"] = "Núcleo Gélido",
+        ["LINGONBERRIES"] = "Airelas",
+        ["KALESEEDS"] = "Sementes de Couve",
+        ["DEEPNORTHTREASURE"] = "Tesouro do Norte",
+        ["GLOWWORM"] = "Larva Luminosa",
+        ["MALICIOUSICE"] = "Gelo Malicioso",
+        ["HEXAHEDRICPULP"] = "Polpa Hexaédrica",
+        ["WARDROBESHAFT"] = "Poço do Armário",
+        ["GAMMELTROLL"] = "Gammeltroll",
+        ["HEXEN"] = "Hexen",
+        ["MOOSE"] = "Alce",
+        ["SEAL"] = "Foca"
     };
 }
