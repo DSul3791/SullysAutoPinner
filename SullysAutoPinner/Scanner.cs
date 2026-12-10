@@ -92,6 +92,9 @@ namespace SullysAutoPinner
                 if (!_byPrefabHash.TryGetValue(zdo.GetPrefab(), out category)) continue;
 
                 Vector3 pos = view.transform.position;
+                // Skip things inside dungeon interiors (they sit high above the world). v1 pinned the chests in
+                // every crypt at the entrance, which is why it showed so much Treasure.
+                if (pos.y > DungeonHeight) continue;
                 if (Utils.DistanceXZ(pos, playerPos) > radius) continue;
 
                 if (!category.IncludePlayerBuilt)

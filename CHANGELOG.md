@@ -21,7 +21,7 @@ A full rewrite. Your old settings and pins carry over.
 - Your own buildings are never pinned, except portals if you switch them on.
 
 **New pin types**
-Tin, beehives, sunken crypts, frost caves, infested mines, Charred Fortresses, Morgen holes, portals, and the Deep North (thanks to bret17, PR #18).
+Tin, beehives, sunken crypts, frost caves, infested mines, Charred Fortresses, Morgen holes, flametal, portals, and the Deep North (thanks to bret17, PR #18).
 
 **Finding names**
 - When a world loads, the mod checks its whole name list against the game and logs anything that was renamed.

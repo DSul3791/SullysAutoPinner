@@ -42,7 +42,7 @@ A full rewrite. Your old settings and pins carry over automatically.
 - All settings are now in the standard BepInEx config file, so mod managers and Configuration Manager can edit them. No more `SullysAutoPinnerFiles` folder.
 - Exact game names instead of guessing, plus a name check at startup and the `autopinner names` console command to find any name.
 - Per-type icons and custom map text.
-- New pins: tin, beehives, sunken crypts, frost caves, infested mines, Charred Fortresses, Morgen holes, portals and the Deep North (Deep North names and translations thanks to bret17).
+- New pins: tin, beehives, sunken crypts, frost caves, infested mines, Charred Fortresses, Morgen holes, flametal, portals and the Deep North (Deep North names and translations thanks to bret17).
 - Admin "clear" settings replaced by console commands.
 
 **Version 1.4.0**  

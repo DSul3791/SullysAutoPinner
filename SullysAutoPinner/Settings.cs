@@ -143,7 +143,7 @@ namespace SullysAutoPinner
             { "Mushrooms", "MUSHROOMS" }, { "Obsidian", "OBSIDIAN" }, { "RaspBerries", "RASPBERRIES" }, { "Seeds", "SEEDS" },
             { "SeekerBrute", "SEEKERBRUTE" }, { "ShipwreckChest", "SHIPWRECKCHEST" }, { "Silver", "SILVER" },
             { "Skeleton", "SKELETON" }, { "Thistle", "THISTLE" }, { "Tin", "TIN" }, { "Totem", "TOTEM" },
-            { "Treasure", "TREASURE" }, { "TrollCave", "TROLLCAVE" }, { "VoltureEgg", "VOLTUREEGG" }, { "YPCones", "YPCONES" },
+            { "Treasure", "TREASURE" }, { "TrollCave", "TROLLCAVE" }, { "VoltureEgg", "VOLTUREEGG" }
         };
 
         private void MigrateFromV1(ConfigFile config, ManualLogSource log)

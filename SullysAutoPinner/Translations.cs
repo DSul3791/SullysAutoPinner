@@ -15,6 +15,7 @@ namespace SullysAutoPinner
         {
             ["en"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
+                ["FLAMETAL"] = "Flametal",
                 ["RASPBERRIES"] = "Raspberries",
                 ["MUSHROOMS"] = "Mushrooms",
                 ["BEEHIVE"] = "Beehive",
@@ -47,7 +48,6 @@ namespace SullysAutoPinner
                 ["SHIPWRECKCHEST"] = "Shipwreck Chest",
                 ["MAGECAPS"] = "Magecaps",
                 ["JOTUNPUFFS"] = "Jotun Puffs",
-                ["YPCONES"] = "Yggdrasil Pine Cones",
                 ["VOLTUREEGG"] = "Vulture Egg",
                 ["LANTERN"] = "Lantern",
                 ["GIANTSWORD"] = "Giant Sword",
@@ -87,6 +87,7 @@ namespace SullysAutoPinner
             },
             ["ru"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
+                ["FLAMETAL"] = "Пламенный металл",
                 ["RASPBERRIES"] = "Малина",
                 ["MUSHROOMS"] = "Грибы",
                 ["BEEHIVE"] = "Улей",
@@ -119,7 +120,6 @@ namespace SullysAutoPinner
                 ["SHIPWRECKCHEST"] = "Сундук кораблекрушения",
                 ["MAGECAPS"] = "Волшебные шляпки",
                 ["JOTUNPUFFS"] = "Пух Йотуна",
-                ["YPCONES"] = "Шишки Иггдрасиля",
                 ["VOLTUREEGG"] = "Яйцо стервятника",
                 ["LANTERN"] = "Фонарь",
                 ["GIANTSWORD"] = "Меч великана",
@@ -159,6 +159,7 @@ namespace SullysAutoPinner
             },
             ["fr"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
+                ["FLAMETAL"] = "Métal-flamme",
                 ["RASPBERRIES"] = "Framboises",
                 ["MUSHROOMS"] = "Champignons",
                 ["BEEHIVE"] = "Ruche",
@@ -191,7 +192,6 @@ namespace SullysAutoPinner
                 ["SHIPWRECKCHEST"] = "Coffre d'épave",
                 ["MAGECAPS"] = "Chapeaux de mage",
                 ["JOTUNPUFFS"] = "Poussières de Jotunn",
-                ["YPCONES"] = "Cônes d’Yggdrasil",
                 ["VOLTUREEGG"] = "Œuf de vautour",
                 ["LANTERN"] = "Lanterne",
                 ["GIANTSWORD"] = "Épée de géant",
@@ -231,6 +231,7 @@ namespace SullysAutoPinner
             },
             ["de"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
+                ["FLAMETAL"] = "Flammenmetall",
                 ["RASPBERRIES"] = "Himbeeren",
                 ["MUSHROOMS"] = "Pilze",
                 ["BEEHIVE"] = "Bienenstock",
@@ -263,7 +264,6 @@ namespace SullysAutoPinner
                 ["SHIPWRECKCHEST"] = "Schiffswracktruhe",
                 ["MAGECAPS"] = "Magierkappen",
                 ["JOTUNPUFFS"] = "Jotunnflusen",
-                ["YPCONES"] = "Yggdrasil-Zapfen",
                 ["VOLTUREEGG"] = "Geier-Ei",
                 ["LANTERN"] = "Laterne",
                 ["GIANTSWORD"] = "Schwert des Riesen",
@@ -303,6 +303,7 @@ namespace SullysAutoPinner
             },
             ["es"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
+                ["FLAMETAL"] = "Metal ígneo",
                 ["RASPBERRIES"] = "Frambuesas",
                 ["MUSHROOMS"] = "Hongos",
                 ["BEEHIVE"] = "Colmena",
@@ -335,7 +336,6 @@ namespace SullysAutoPinner
                 ["SHIPWRECKCHEST"] = "Cofre del naufragio",
                 ["MAGECAPS"] = "Sombreros de mago",
                 ["JOTUNPUFFS"] = "Pelusas de Jotunn",
-                ["YPCONES"] = "Conos de Yggdrasil",
                 ["VOLTUREEGG"] = "Huevo de buitre",
                 ["LANTERN"] = "Linterna",
                 ["GIANTSWORD"] = "Espada gigante",
@@ -375,6 +375,7 @@ namespace SullysAutoPinner
             },
             ["pl"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
+                ["FLAMETAL"] = "Płomienny metal",
                 ["RASPBERRIES"] = "Maliny",
                 ["MUSHROOMS"] = "Grzyby",
                 ["BEEHIVE"] = "Ul",
@@ -407,7 +408,6 @@ namespace SullysAutoPinner
                 ["SHIPWRECKCHEST"] = "Skrzynia z wraku statku",
                 ["MAGECAPS"] = "Kapelusze maga",
                 ["JOTUNPUFFS"] = "Puch Jotunna",
-                ["YPCONES"] = "Szyszki Yggdrasila",
                 ["VOLTUREEGG"] = "Jajo sępa",
                 ["LANTERN"] = "Latarnia",
                 ["GIANTSWORD"] = "Miecz olbrzyma",
@@ -447,6 +447,7 @@ namespace SullysAutoPinner
             },
             ["zh"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
+                ["FLAMETAL"] = "焰金",
                 ["RASPBERRIES"] = "覆盆子",
                 ["MUSHROOMS"] = "蘑菇",
                 ["BEEHIVE"] = "蜂巢",
@@ -479,7 +480,6 @@ namespace SullysAutoPinner
                 ["SHIPWRECKCHEST"] = "沉船宝箱",
                 ["MAGECAPS"] = "法师帽",
                 ["JOTUNPUFFS"] = "尤顿之绒",
-                ["YPCONES"] = "世界树松果",
                 ["VOLTUREEGG"] = "秃鹫蛋",
                 ["LANTERN"] = "灯笼",
                 ["GIANTSWORD"] = "巨人之剑",
@@ -519,6 +519,7 @@ namespace SullysAutoPinner
             },
             ["pt"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
+                ["FLAMETAL"] = "Metal Flamejante",
                 ["RASPBERRIES"] = "Framboesas",
                 ["MUSHROOMS"] = "Cogumelos",
                 ["BEEHIVE"] = "Colmeia",
@@ -551,7 +552,6 @@ namespace SullysAutoPinner
                 ["SHIPWRECKCHEST"] = "Baú de naufrágio",
                 ["MAGECAPS"] = "Chapéus de mago",
                 ["JOTUNPUFFS"] = "Pufs de Jotunn",
-                ["YPCONES"] = "Pinhas de Yggdrasil",
                 ["VOLTUREEGG"] = "Ovo de abutre",
                 ["LANTERN"] = "Lanterna",
                 ["GIANTSWORD"] = "Espada gigante",
