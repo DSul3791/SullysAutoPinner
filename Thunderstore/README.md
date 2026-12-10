@@ -147,7 +147,7 @@ Press F5 in game. No cheats needed.
 | `autopinner dump` | Writes every prefab and location name to `BepInEx/config/SullysAutoPinner/AllGameNames.log` |
 | `autopinner clean` | Removes the mod's pins for kinds you switched off |
 | `autopinner clear` | Removes every pin the mod made in this world. Your own pins stay |
-| `autopinner forget` | Lets pins you deleted by hand be placed again |
+| `autopinner restore [meters]` | Brings back pins you deleted by hand: all of them, or only those within that many meters. They reappear as you get near them |
 | `autopinner rescan` | Scans right away |
 ## Something isn't getting pinned
 

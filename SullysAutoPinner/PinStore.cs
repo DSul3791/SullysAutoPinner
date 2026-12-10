@@ -281,10 +281,11 @@ namespace SullysAutoPinner
             return n;
         }
 
-        /// <summary>Forgets pins you deleted by hand, so they can be pinned again.</summary>
-        public int ForgetDismissed()
+        /// <summary>Forgets pins you deleted by hand (all, or only those near a point), so they can be pinned again.</summary>
+        public int ForgetDismissed(Vector3? near = null, float radius = 0f)
         {
-            int n = _records.RemoveAll(r => r.Dismissed);
+            int n = _records.RemoveAll(r => r.Dismissed &&
+                (near == null || Utils.DistanceXZ(r.Position, near.Value) <= radius));
             if (n > 0) _dirty = true;
             return n;
         }

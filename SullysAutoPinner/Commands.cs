@@ -17,7 +17,7 @@ namespace SullysAutoPinner
             "autopinner dump            - write every prefab and location name to a file\n" +
             "autopinner clean           - remove this mod's pins for types you switched off\n" +
             "autopinner clear           - remove every pin this mod made in this world (your own pins stay)\n" +
-            "autopinner forget          - allow pins you deleted by hand to be placed again\n" +
+            "autopinner restore [meters] - bring back pins you deleted by hand (all, or only nearby)\n" +
             "autopinner rescan          - scan now";
 
         [HarmonyPostfix]
@@ -100,9 +100,27 @@ namespace SullysAutoPinner
                     case "clear":
                         ctx.AddString("Removed " + plugin.Store.RemoveAll() + " auto pins. Your own pins were not touched.");
                         break;
+                    case "restore":
                     case "forget":
-                        ctx.AddString("Forgot " + plugin.Store.ForgetDismissed() + " deleted pins. They can be pinned again.");
+                    {
+                        // "autopinner restore" brings back every pin you deleted in this world,
+                        // "autopinner restore 50" only those within 50 meters of you.
+                        int n;
+                        float r;
+                        if (args.Length > 2 && player != null &&
+                            float.TryParse(args[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out r))
+                        {
+                            n = plugin.Store.ForgetDismissed(player.transform.position, r);
+                            ctx.AddString("Restoring " + n + " deleted pins within " + r + "m. They come back as you get near them.");
+                        }
+                        else
+                        {
+                            n = plugin.Store.ForgetDismissed();
+                            ctx.AddString("Restoring " + n + " deleted pins. They come back as you get near them.");
+                        }
+                        plugin.ScanNow();
                         break;
+                    }
                     case "rescan":
                         plugin.ScanNow();
                         ctx.AddString("Scanning.");
