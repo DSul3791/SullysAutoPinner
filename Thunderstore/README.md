@@ -43,7 +43,8 @@ A full rewrite. Your old settings and pins carry over automatically.
 - Exact game names instead of guessing, plus a name check at startup and the `autopinner names` console command to find any name.
 - Per-type icons and custom map text.
 - New pins: tin, beehives, sunken crypts, frost caves, infested mines, Charred Fortresses, Morgen holes, flametal, portals and the Deep North (Deep North names and translations thanks to bret17).
-- Admin "clear" settings replaced by console commands.
+- Admin "clear" settings replaced by console commands (press F5, see Console commands below).
+- Deleted a pin by accident? `autopinner undelete` brings back the last one, `autopinner undelete 3` the last 3, and `autopinner restore` all of them.
 
 **Version 1.4.0**  
 Huge system change of how config files work. switching to Bepinex standard. Gutted much of the code and how settings are set and used. Many bugs to work out.
@@ -138,7 +139,7 @@ All settings are in one file: `BepInEx/config/sullys.autopinner.cfg`. It is crea
 | Pin Labels | Your own map text for each kind of pin, for example `COPPER = C`. Empty uses the translated name |
 ## Console commands
 
-Press F5 in game. No cheats needed.
+Press F5 in game. No cheats needed. If F5 does nothing, add `-console` to the game's launch options (in r2modman: Settings → Set launch parameters).
 
 | Command | What it does |
 |---|---|

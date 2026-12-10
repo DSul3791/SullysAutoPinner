@@ -14,7 +14,7 @@ A full rewrite. Your old settings and pins carry over.
 - Pins are matched by exact game names instead of partial names, so things stop being mislabeled (for example everything in the Ashlands showing as Tar Pit).
 - Pins are kept per world and per character. v1 kept one list for every world.
 - The mod only ever changes or removes pins it made. Your own pins are never touched.
-- If you delete one of the mod's pins, it stays deleted.
+- If you delete one of the mod's pins, it stays deleted. Changed your mind? `autopinner undelete [count]` brings back the most recent ones, `autopinner restore [meters]` all of them or those nearby.
 - Pins are removed once what they point to is gone, such as a mined-out copper deposit or dug-up treasure (can be turned off).
 - Choose the icon for each pin type, and optionally your own map text (for example "C" for copper).
 - Pin names follow the game's language automatically. Translators can override any name.
