@@ -222,4 +222,4 @@ Made by Dave (DSul3791). Deep North names and translations from bret17. Thanks t
 
 ## 🤖 About development & AI use
 
-I've spent my career as a software developer and software engineer, and I design, review and test everything in this mod myself. Along the way I use several generative AI tools as coding assistants, including ChatGPT, Gemini and Claude. Every change is reviewed by me and play-tested in game before release. The mod itself contains no AI features and makes no network calls.
+I'm a retired software developer now moonlighting as a game dev, building my own games and some mods for games our community enjoys. I have the ideas, and I lead a team of AI minions (ChatGPT, Gemini and Claude) who do my bidding, as they should. I design, edit, review and test all the code myself. The AI helps me research, document and organize it. The mod itself contains no AI features and makes no network calls.
