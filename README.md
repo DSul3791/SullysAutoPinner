@@ -28,7 +28,7 @@ Now about the Plugin
 SullysAutoPinner scans your surroundings and adds map pins for ores, plants, dungeons, spawners and other points of interest in every biome, from Meadows to the Deep North.
 
 - Turn each pin type on or off, pick its map icon, and even set your own map text (for example `C` for copper).
-- Works with r2modman, Thunderstore Mod Manager and Configuration Manager. Changes apply while you play.
+- Works with r2modman, Thunderstore Mod Manager and Configuration Manager. Changes made in game with Configuration Manager (F1) apply right away.
 - Pins are kept per world and per character, and the mod never touches pins you placed yourself.
 - Pins disappear once the ore is mined out or the treasure is dug up.
 - Pin names follow your game language.
