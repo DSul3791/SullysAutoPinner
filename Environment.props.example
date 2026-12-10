@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy to Environment.props (ignored by git) and point these at your own install. -->
+<Project>
+  <PropertyGroup>
+    <ValheimDir>C:\Program Files (x86)\Steam\steamapps\common\Valheim</ValheimDir>
+    <!-- If you use r2modman, BepInEx lives in your profile, for example:
+    <BepInExDir>C:\Users\YOU\AppData\Roaming\r2modmanPlus-local\Valheim\profiles\Default\BepInEx</BepInExDir> -->
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,13 @@
+{
+  "name": "SullysAutoPinner",
+  "version_number": "2.0.0",
+  "website_url": "https://github.com/DSul3791/SullysAutoPinner",
+  "description": "Valheim SullysAutoPinner Automatically places pins for configured items on your map. Works with r2modman and Configuration Manager.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2360"
+  ],
+  "categories": [
+    "mods",
+    "client-side"
+  ]
+}

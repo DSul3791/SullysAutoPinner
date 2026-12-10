@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Local build settings
+Environment.props
+# Built DLL copied into the package folder
+Thunderstore/plugins/
+Thunderstore/*.zip
