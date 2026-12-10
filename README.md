@@ -1,5 +1,8 @@
 # SullysAutoPinner
 
+### ☕ Enjoying the mod? [Support it on Ko-fi](https://ko-fi.com/sullystc)
+Auto map pins for ores, dungeons and spawners, now rebuilt for Valheim 1.0 and the Deep North.
+
 ## ❗ Important — Please Read
 
 I spend literally hundreds of hours designing, coding, debugging and testing.
