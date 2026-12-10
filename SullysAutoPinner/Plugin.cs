@@ -123,7 +123,7 @@ namespace SullysAutoPinner
                 _localizer.Load(Settings.Language.Value);
                 Scanner.Rebuild();
                 int n = Store.RefreshAppearance();
-                if (n > 0) Logger.LogInfo("Updated the name or icon of " + n + " pins.");
+                Logger.LogInfo("Settings applied. Updated the name or icon of " + n + " pins.");
             }
 
             if (Time.time >= _nextScan)
@@ -182,6 +182,8 @@ namespace SullysAutoPinner
             {
                 Config.Reload();
                 _configWriteTime = ConfigWriteTime();
+                _settingsChanged = true;
+                Logger.LogInfo("Settings file changed on disk, reloaded.");
             }
             catch (Exception ex)
             {
