@@ -1,5 +1,10 @@
 # SullysAutoPinner
 
+### ☕ Enjoying the mod? [Support it on Ko-fi](https://ko-fi.com/sullystc)
+Auto map pins for ores, dungeons and spawners, now rebuilt for Valheim 1.0 and the Deep North.
+
+📥 Download: [Thunderstore](https://thunderstore.io/c/valheim/p/SurplusTradingCo/SullysAutoPinner/) · [Nexus Mods](https://www.nexusmods.com/valheim/mods/3063)
+
 ## ❗ Important — Please Read
 
 I spend literally hundreds of hours designing, coding, debugging and testing.
@@ -212,3 +217,9 @@ The game's own DLLs are read from your install and are not included in this repo
 GitHub: [https://github.com/DSul3791/SullysAutoPinner](https://github.com/DSul3791/SullysAutoPinner)
 
 Made by Dave (DSul3791). Deep North names and translations from bret17. Thanks to everyone who reported issues and tested.
+
+---
+
+## 🤖 About development & AI use
+
+I'm a retired software developer now moonlighting as a game dev, building my own games and some mods for games our community enjoys. I have the ideas, and I lead a team of AI minions (ChatGPT, Gemini and Claude) who do my bidding, as they should. I design, edit, review and test all the code myself. The AI helps me research, document and organize it. The mod itself contains no AI features and makes no network calls.
