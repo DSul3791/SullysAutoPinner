@@ -212,3 +212,9 @@ The game's own DLLs are read from your install and are not included in this repo
 GitHub: [https://github.com/DSul3791/SullysAutoPinner](https://github.com/DSul3791/SullysAutoPinner)
 
 Made by Dave (DSul3791). Deep North names and translations from bret17. Thanks to everyone who reported issues and tested.
+
+---
+
+## 🤖 About development & AI use
+
+I've spent my career as a software developer and software engineer, and I design, review and test everything in this mod myself. Along the way I use several generative AI tools as coding assistants, including ChatGPT, Gemini and Claude. Every change is reviewed by me and play-tested in game before release. The mod itself contains no AI features and makes no network calls.
