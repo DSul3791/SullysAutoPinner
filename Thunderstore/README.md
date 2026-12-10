@@ -12,7 +12,7 @@ Every little bit helps.
 I need your help testing and upgrading by sharing suggestions, bug reports, or donating.  
 You can comment or submit issues here → [https://github.com/DSul3791/SullysAutoPinner/issues](https://github.com/DSul3791/SullysAutoPinner/issues)
 
-You can donate here → [https://buymeacoffee.com/davidsullivan](https://buymeacoffee.com/davidsullivan)
+You can donate here → [https://ko-fi.com/sullystc](https://ko-fi.com/sullystc)
 
  * My fishing gear collection thanks you 😄
  ** Honestly most donations go to coffee and computer upgrades 😄😄
