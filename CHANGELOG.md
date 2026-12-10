@@ -32,3 +32,57 @@ Tin, beehives, sunken crypts, frost caves, infested mines, Charred Fortresses, M
 - The "set to true to clear" admin settings. Use the console commands `autopinner clear` and `autopinner clean` instead.
 - `ShowUnmappedPrefabs` and prefab logging. Use `autopinner names` and `autopinner dump`.
 - Deep North creatures from PR #18 (moose, seals, gammeltrolls, hexen) are not included, because pins on moving animals are wrong a minute later.
+
+## 1.4.0
+Huge system change of how config files work. switching to Bepinex standard. Gutted much of the code and how settings are set and used. Many bugs to work out.
+
+## 1.3.3
+Working to correct how the LanguageCode setting works. Added it to the config defaults and to the append settings to config.
+
+## 1.3.2
+Having issues with uploading through the new upload interface trying a version change and upload on the old page.
+
+## 1.3.1
+Issue noted by @DungeonMaster the JotunPuffs had incorrect spelling and thus were not showing up on the map.
+Made corrections hopefully they work.
+Test my minions!
+
+## 1.3.0
+great suggestion by TylerMac and DxTea to add Language Localization
+This was my first attempt. 
+Translations are from ChatGPT so don't come after me.
+You can change the wording in the JSON files for anything you like.
+
+## 1.2.9
+Fixed broken Copper detection.
+
+## 1.2.8
+Refactored more efficient code.  
+More included Prefab names detected.  
+Many improvements regarding how hotconfig works.  
+Improved pin delete functions.
+
+## 1.2.7
+Added Mudpile detection.
+
+## 1.2.6
+Updated finding metals logic.
+
+## 1.2.5
+Fixed copper detection issues.
+
+## 1.2.4
+Corrected some pin removal logic.
+
+## 1.2.3
+Switched config path to dynamic path variable for compatibility with mod managers.
+
+## 1.2.2
+Added Hotconfigs (autoreloads on change).  
+Added the ability to use config settings to remove pins.
+
+
+## 1.2.0
+Added over 20 items that can now be configured for auto pinning.  
+Improved the way we updated your config files.  
+We no longer overwrite your settings—we just add the new settings to the end.
