@@ -23,7 +23,44 @@ namespace SullysAutoPinner
         [HarmonyPostfix]
         public static void Postfix()
         {
-            new Terminal.ConsoleCommand("autopinner", "Sully's Auto Pinner tools. Type 'autopinner help'.", args =>
+            // Never let a problem here break the game's console (and with it the main menu).
+            try
+            {
+                Register();
+            }
+            catch (System.Exception ex)
+            {
+                SullysAutoPinnerPlugin.Instance?.Log.LogWarning("Console commands not available: " + ex);
+            }
+        }
+
+        // ConsoleCommand's constructor gains optional parameters between game versions, and a direct call
+        // compiled against one version throws MissingMethodException on another. Find it by reflection instead.
+        private static void Register()
+        {
+            Terminal.ConsoleEvent handler = Run;
+            foreach (var ctor in typeof(Terminal.ConsoleCommand).GetConstructors())
+            {
+                var ps = ctor.GetParameters();
+                if (ps.Length < 3 || ps[0].ParameterType != typeof(string) || ps[1].ParameterType != typeof(string) ||
+                    ps[2].ParameterType != typeof(Terminal.ConsoleEvent)) continue;
+
+                var values = new object[ps.Length];
+                values[0] = "autopinner";
+                values[1] = "Sully's Auto Pinner tools. Type 'autopinner help'.";
+                values[2] = handler;
+                for (int i = 3; i < ps.Length; i++)
+                {
+                    values[i] = GameApi.DefaultFor(ps[i]);
+                }
+                ctor.Invoke(values);
+                return;
+            }
+            throw new System.MissingMethodException("Terminal.ConsoleCommand constructor not found");
+        }
+
+        private static void Run(Terminal.ConsoleEventArgs args)
+        {
             {
                 var plugin = SullysAutoPinnerPlugin.Instance;
                 var ctx = args.Context;
@@ -74,7 +111,7 @@ namespace SullysAutoPinner
                         foreach (var line in Help.Split('\n')) ctx.AddString(line);
                         break;
                 }
-            });
+            }
         }
     }
 }

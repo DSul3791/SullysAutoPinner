@@ -243,7 +243,7 @@ namespace SullysAutoPinner
         {
             if (Minimap.instance == null || !_linked) return;
             pos = new Vector3(Round(pos.x), Round(pos.y), Round(pos.z));
-            var pin = Minimap.instance.AddPin(pos, _settings.IconFor(category), LabelFor(category), true, false);
+            var pin = GameApi.AddPin(pos, _settings.IconFor(category), LabelFor(category), true, false);
             _records.Add(new Record { CategoryId = category.Id, Position = pos, Pin = pin });
             _dirty = true;
         }
@@ -306,7 +306,7 @@ namespace SullysAutoPinner
 
                 bool isChecked = r.Pin.m_checked;
                 Minimap.instance.RemovePin(r.Pin);
-                r.Pin = Minimap.instance.AddPin(r.Pin.m_pos, icon, label, true, isChecked);
+                r.Pin = GameApi.AddPin(r.Pin.m_pos, icon, label, true, isChecked);
                 n++;
             }
             return n;

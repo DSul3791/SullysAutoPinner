@@ -60,7 +60,26 @@ namespace SullysAutoPinner
             Logger.LogInfo(Name + " " + Version + " loaded. Settings: " + Config.ConfigFilePath);
         }
 
+        private float _nextErrorLog;
+
         private void Update()
+        {
+            // A problem in the mod must never break the game. Log it (at most every 10 seconds) and carry on.
+            try
+            {
+                Tick();
+            }
+            catch (Exception ex)
+            {
+                if (Time.time >= _nextErrorLog)
+                {
+                    _nextErrorLog = Time.time + 10f;
+                    Logger.LogError(ex);
+                }
+            }
+        }
+
+        private void Tick()
         {
             WatchConfigFile();
 

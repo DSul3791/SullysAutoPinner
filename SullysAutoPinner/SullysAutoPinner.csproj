@@ -61,6 +61,7 @@
 
   <ItemGroup>
     <Compile Include="Commands.cs" />
+    <Compile Include="GameApi.cs" />
     <Compile Include="Localizer.cs" />
     <Compile Include="NameTools.cs" />
     <Compile Include="PinCatalog.cs" />

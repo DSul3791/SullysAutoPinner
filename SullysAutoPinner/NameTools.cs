@@ -31,6 +31,13 @@ namespace SullysAutoPinner
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (ZNetScene.instance != null)
                 foreach (var n in ZNetScene.instance.GetPrefabNames()) names.Add(n);
+            try { AddLocationNames(names); }
+            catch (Exception) { /* location list layout differs in this game version; prefab names still checked */ }
+            return names;
+        }
+
+        private static void AddLocationNames(HashSet<string> names)
+        {
             if (ZoneSystem.instance != null && ZoneSystem.instance.m_locations != null)
             {
                 foreach (var loc in ZoneSystem.instance.m_locations)
@@ -40,7 +47,6 @@ namespace SullysAutoPinner
                     if (!string.IsNullOrEmpty(loc.m_name)) names.Add(loc.m_name);
                 }
             }
-            return names;
         }
 
         /// <summary>
