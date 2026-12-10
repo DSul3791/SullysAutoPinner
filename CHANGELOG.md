@@ -2,6 +2,19 @@
 
 ## 2.0.0
 
+After a long winter (and a lot of coffee), Sully's Auto Pinner has woken up from its nap, dusted off its pickaxe and been rebuilt from the ground up. New config, new brains, new pins. Same Sully.
+
+- 🧊 **Ready for Valheim 1.0 and the Deep North.** Morkhalla, frozen shipwrecks, petrified gammeltrolls, frost cores, hot springs and more.
+- 🟠 **Copper works again!** We're sorry, copper. Every pin name is now checked against the game itself, so this kind of thing doesn't happen again.
+- ⚙️ **One real config file that r2modman and Config Manager actually understand.** No more hunting for a secret folder.
+- ✏️ **Name your own pins.** Want copper to just say "C"? Or "CPR"? Or "SHINY ROCK"? Go for it.
+- 🗺️ **Pins per world and per character,** and the mod never touches the pins you placed yourself.
+- ⛏️ **Mined it out? The pin goes away by itself.** Dug up the treasure? Same.
+- ↩️ **Deleted a pin by accident?** `autopinner undelete` brings it back. `autopinner undelete 3` brings back the last 3. We've all been there.
+- 🔍 **New console tools** (F5) for finding the real name of anything near you.
+
+**The details**
+
 A full rewrite. Your old settings and pins carry over.
 
 **Config that works with mod managers**
