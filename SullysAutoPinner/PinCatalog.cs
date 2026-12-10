@@ -49,7 +49,7 @@ namespace SullysAutoPinner
     /// and the console command "autopinner names" shows the real names of everything near you.
     /// Users can add names without a rebuild through the ExtraPrefabs config setting.
     ///
-    /// Names marked "unverified" have not been confirmed in game yet.
+    /// All names were checked in Valheim 1.0.32 with "autopinner check", except YPCONES (name still unknown).
     /// Deep North names were contributed by bret17 (PR #18), checked against Valheim 1.0 data dumps.
     /// </summary>
     public static class PinCatalog
@@ -71,9 +71,9 @@ namespace SullysAutoPinner
             Obj("RASPBERRIES", Meadows, "Raspberry bushes.", false, PinIcon.Dot, false, "RaspberryBush"),
             Obj("MUSHROOMS", Meadows, "Red and yellow mushrooms.", false, PinIcon.Dot, false,
                 "Pickable_Mushroom", "Pickable_Mushroom_yellow"),
-            Obj("BEEHIVE", Meadows, "Wild beehives (issue #16). Unverified name.", false, PinIcon.Dot, true, "Beehive"),
+            Obj("BEEHIVE", Meadows, "Wild beehives (issue #16).", false, PinIcon.Dot, true, "Beehive"),
             Obj("FIRE", Meadows, "Campfires found in the world. Your own fires are never pinned.", false, PinIcon.Fire, false,
-                "fire_pit", "Campfire"),
+                "fire_pit"),
 
             // ---------------- Black Forest ----------------
             Obj("COPPER", BlackForest, "Copper deposits.", true, PinIcon.Dot, true, "rock4_copper", "rock4_copper_frac"),
@@ -85,15 +85,15 @@ namespace SullysAutoPinner
             Obj("DWARFSPAWNER", BlackForest, "Greydwarf nests.", true, PinIcon.Hammer, true, "Spawner_GreydwarfNest"),
             Loc("TROLLCAVE", BlackForest, "Troll caves.", true, PinIcon.Dot, "TrollCave02"),
             Loc("CRYPT", BlackForest, "Burial chambers.", true, PinIcon.Dot, "Crypt2", "Crypt3", "Crypt4"),
-            Obj("TREASURE", BlackForest, "Buried treasure chests. Unverified names.", false, PinIcon.Dot, true,
-                "TreasureChest_meadows_buried", "BuriedTreasureChest"),
+            Obj("TREASURE", BlackForest, "Buried treasure chests.", false, PinIcon.Dot, true,
+                "TreasureChest_meadows_buried"),
 
             // ---------------- Swamp ----------------
             Loc("SUNKENCRYPT", Swamp, "Sunken crypts.", true, PinIcon.Dot, "SunkenCrypt1", "SunkenCrypt2", "SunkenCrypt3", "SunkenCrypt4"),
             Obj("MUDPILE", Swamp, "Muddy scrap piles (iron).", true, PinIcon.Dot, true, "mudpile", "mudpile2", "mudpile_beacon"),
-            Obj("IRON", Swamp, "Iron deposits outside crypts. Unverified name.", false, PinIcon.Dot, true, "MineRock_Iron"),
+            Obj("IRON", Swamp, "Iron deposits outside crypts.", false, PinIcon.Dot, true, "MineRock_Iron"),
             Obj("SKELETON", Swamp, "Bone piles that spawn skeletons.", false, PinIcon.Hammer, true, "BonePileSpawner"),
-            Obj("DRAUGRSPAWNER", Swamp, "Draugr spawners. Unverified name.", false, PinIcon.Hammer, true, "Spawner_DraugrPile"),
+            Obj("DRAUGRSPAWNER", Swamp, "Draugr spawners.", false, PinIcon.Hammer, true, "Spawner_DraugrPile"),
             Obj("ABOMINATION", Swamp, "Abominations hiding as roots.", true, PinIcon.Dot, true, "Abomination"),
 
             // ---------------- Mountains ----------------
@@ -109,7 +109,7 @@ namespace SullysAutoPinner
             Obj("CLOUDBERRIES", Plains, "Cloudberry bushes.", false, PinIcon.Dot, false, "CloudberryBush"),
             Obj("TAR", Plains, "Tar pits.", true, PinIcon.Hammer, false, "Pickable_Tar", "Pickable_TarBig"),
             Obj("TOTEM", Plains, "Fuling totems.", true, PinIcon.Hammer, true, "goblin_totempole"),
-            Obj("METEORITE", Plains, "Meteorite rocks. Unverified name.", true, PinIcon.Dot, true, "MineRock_Meteorite"),
+            Obj("METEORITE", Plains, "Meteorite rocks.", true, PinIcon.Dot, true, "MineRock_Meteorite"),
 
             // ---------------- Ocean ----------------
             Obj("SHIPWRECKCHEST", Ocean, "Shipwreck chests on beaches.", true, PinIcon.Dot, true, "shipwreck_karve_chest"),
@@ -117,7 +117,7 @@ namespace SullysAutoPinner
             // ---------------- Mistlands ----------------
             Obj("MAGECAPS", Mistlands, "Magecaps.", true, PinIcon.Dot, false, "Pickable_Mushroom_Magecap"),
             Obj("JOTUNPUFFS", Mistlands, "Jotun puffs (issue #10).", true, PinIcon.Dot, false, "Pickable_Mushroom_JotunPuffs"),
-            Obj("YPCONES", Mistlands, "Yggdrasil pine cones. Unverified name.", true, PinIcon.Dot, false, "Pickable_YggdrasilPinecone"),
+            Obj("YPCONES", Mistlands, "Yggdrasil pine cones.", true, PinIcon.Dot, false, "Pickable_YggdrasilPinecone"),
             Obj("VOLTUREEGG", Mistlands, "Volture eggs.", true, PinIcon.Dot, true, "Pickable_VoltureEgg"),
             Obj("LANTERN", Mistlands, "Dvergr lanterns.", true, PinIcon.Dot, true, "Pickable_DvergrLantern"),
             Obj("GIANTSWORD", Mistlands, "Giant swords.", true, PinIcon.Dot, true, "giant_sword1", "giant_sword2"),
@@ -152,7 +152,7 @@ namespace SullysAutoPinner
                 "ShipWreck01_DN", "ShipWreck02_DN", "FrozenShip01_DN", "FrozenShip02_DN", "FrozenShip03_DN"),
             Loc("SHIPSETTING", DeepNorth, "Ship graves.", true, PinIcon.Dot, "ShipSetting02", "ShipSetting03"),
             Obj("PETRIFIEDGAMMELTROLL", DeepNorth, "Petrified gammeltrolls (gold).", true, PinIcon.Dot, true,
-                "DN_gammeltrollFrac", "goldvein", "TrollFrost_Dead", "TrollFrost_Frac"),
+                "goldvein", "TrollFrost_Dead", "TrollFrost_Frac"),
             Obj("FROSTCORE", DeepNorth, "Frost cores.", true, PinIcon.Dot, true, "Pickable_FrostCoreHanger"),
             Obj("LINGONBERRIES", DeepNorth, "Lingonberry bushes.", false, PinIcon.Dot, false, "LingonberryBush"),
             Obj("KALESEEDS", DeepNorth, "Kale seeds.", false, PinIcon.Dot, false, "Pickable_SeedKale"),
