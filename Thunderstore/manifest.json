@@ -1,0 +1,9 @@
+{
+  "name": "SullysAutoPinner",
+  "version_number": "2.0.0",
+  "website_url": "https://github.com/DSul3791/SullysAutoPinner",
+  "description": "Automatically pins ores, plants, dungeons and points of interest on your map. Every option is in the standard config, so r2modman and Configuration Manager can edit it.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2360"
+  ]
+}
