@@ -17,7 +17,8 @@ namespace SullysAutoPinner
             "autopinner dump            - write every prefab and location name to a file\n" +
             "autopinner clean           - remove this mod's pins for types you switched off\n" +
             "autopinner clear           - remove every pin this mod made in this world (your own pins stay)\n" +
-            "autopinner restore [meters] - bring back pins you deleted by hand (all, or only nearby)\n" +
+            "autopinner undelete [count] - bring back the last pin(s) you deleted by hand (default 1)\n" +
+            "autopinner restore [meters] - bring back all pins you deleted, or only those nearby\n" +
             "autopinner rescan          - scan now";
 
         [HarmonyPostfix]
@@ -100,6 +101,17 @@ namespace SullysAutoPinner
                     case "clear":
                         ctx.AddString("Removed " + plugin.Store.RemoveAll() + " auto pins. Your own pins were not touched.");
                         break;
+                    case "undelete":
+                    {
+                        // "autopinner undelete" brings back the last pin you deleted, "autopinner undelete 3" the last 3.
+                        int count = 1;
+                        if (args.Length > 2) int.TryParse(args[2], out count);
+                        int n = plugin.Store.Undelete(count);
+                        ctx.AddString(n == 0 ? "No deleted pins to bring back."
+                            : "Bringing back the last " + n + " deleted pin" + (n == 1 ? "" : "s") + ". They reappear as you get near them.");
+                        plugin.ScanNow();
+                        break;
+                    }
                     case "restore":
                     case "forget":
                     {

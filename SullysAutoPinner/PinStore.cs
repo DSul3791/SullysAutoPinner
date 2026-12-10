@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using BepInEx;
 using BepInEx.Logging;
@@ -24,6 +25,8 @@ namespace SullysAutoPinner
             public Vector3 Position;
             /// <summary>The player deleted this pin. Remember the spot so it is not pinned again.</summary>
             public bool Dismissed;
+            /// <summary>When the player deleted it (UTC ticks), so the most recent deletions can be undone first.</summary>
+            public long DismissedAt;
             public Minimap.PinData Pin; // not saved; found again on load by position
             public bool Legacy;         // came from the v1 Pins.txt and has not been matched to this map yet
             public int Misses;          // scans in a row where the object was not found (for depleted pins)
@@ -96,11 +99,11 @@ namespace SullysAutoPinner
             try
             {
                 var sb = new StringBuilder();
-                sb.AppendLine("# SullysAutoPinner v2 pin list. One line per pin: CATEGORY|x|y|z|state");
+                sb.AppendLine("# SullysAutoPinner v2 pin list. One line per pin: CATEGORY|x|y|z|state|deletedAtTicks");
                 foreach (var r in _records)
                 {
-                    sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}|{1:F1}|{2:F1}|{3:F1}|{4}",
-                        r.CategoryId, r.Position.x, r.Position.y, r.Position.z, r.Dismissed ? "dismissed" : "pin"));
+                    sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}|{1:F1}|{2:F1}|{3:F1}|{4}|{5}",
+                        r.CategoryId, r.Position.x, r.Position.y, r.Position.z, r.Dismissed ? "dismissed" : "pin", r.DismissedAt));
                 }
                 string tmp = _file + ".tmp";
                 File.WriteAllText(tmp, sb.ToString());
@@ -131,7 +134,8 @@ namespace SullysAutoPinner
                     {
                         CategoryId = p[0].Trim().ToUpperInvariant(),
                         Position = new Vector3(x, y, z),
-                        Dismissed = p.Length > 4 && p[4].Trim() == "dismissed"
+                        Dismissed = p.Length > 4 && p[4].Trim() == "dismissed",
+                        DismissedAt = p.Length > 5 ? ParseLong(p[5]) : 0
                     });
                 }
             }
@@ -193,7 +197,7 @@ namespace SullysAutoPinner
                     {
                         // v1 pins from another world, or a pin deleted while the mod wasn't running.
                         if (r.Legacy) _records.RemoveAt(i);
-                        else r.Dismissed = true;
+                        else Dismiss(r);
                     }
                     r.Legacy = false;
                 }
@@ -207,9 +211,7 @@ namespace SullysAutoPinner
             {
                 if (r.Pin != null && !onMap.Contains(r.Pin))
                 {
-                    r.Pin = null;
-                    r.Dismissed = true;
-                    _dirty = true;
+                    Dismiss(r);
                 }
             }
         }
@@ -279,6 +281,29 @@ namespace SullysAutoPinner
                 Remove(r);
             }
             return n;
+        }
+
+        /// <summary>Brings back the most recently deleted pins, newest first.</summary>
+        public int Undelete(int count)
+        {
+            var newest = _records.Where(r => r.Dismissed).OrderByDescending(r => r.DismissedAt).Take(Math.Max(count, 0)).ToList();
+            foreach (var r in newest) _records.Remove(r);
+            if (newest.Count > 0) _dirty = true;
+            return newest.Count;
+        }
+
+        private void Dismiss(Record r)
+        {
+            r.Pin = null;
+            r.Dismissed = true;
+            r.DismissedAt = DateTime.UtcNow.Ticks;
+            _dirty = true;
+        }
+
+        private static long ParseLong(string s)
+        {
+            long v;
+            return long.TryParse(s.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out v) ? v : 0;
         }
 
         /// <summary>Forgets pins you deleted by hand (all, or only those near a point), so they can be pinned again.</summary>
